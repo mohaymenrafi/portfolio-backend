@@ -1,0 +1,9 @@
+allowBuilds:
+  "@nestjs/core": true
+  "@prisma/engines": true
+  bcrypt: true
+  prisma: true
+  unrs-resolver: true
+  "@prisma/client": false
+  "@scarf/scarf": false
+  better-sqlite3: false
