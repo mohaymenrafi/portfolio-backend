@@ -39,6 +39,11 @@ export class PostsController {
     return this.postsService.findOne(slug);
   }
 
+  @Get(':slug/adjacent')
+  findAdjacent(@Param('slug') slug: string) {
+    return this.postsService.findAdjacent(slug);
+  }
+
   @ApiBearerAuth()
   @UseGuards(AuthGuard)
   @Post()

@@ -57,6 +57,26 @@ export class PostsService {
     return post;
   }
 
+  async findAdjacent(slug: string) {
+    const post = await this.prisma.post.findUnique({ where: { slug } });
+    if (!post) throw new NotFoundException(`Post "${slug}" not found`);
+
+    const [prev, next] = await this.prisma.$transaction([
+      this.prisma.post.findFirst({
+        where: { published: true, createdAt: { lt: post.createdAt } },
+        orderBy: { createdAt: 'desc' },
+        select: { title: true, slug: true },
+      }),
+      this.prisma.post.findFirst({
+        where: { published: true, createdAt: { gt: post.createdAt } },
+        orderBy: { createdAt: 'asc' },
+        select: { title: true, slug: true },
+      }),
+    ]);
+
+    return { prev, next };
+  }
+
   async create(dto: CreatePostDto) {
     const { tags, ...data } = dto;
     return this.prisma.post.create({
