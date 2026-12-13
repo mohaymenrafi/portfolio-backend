@@ -17,6 +17,18 @@ export const auth = betterAuth({
     enabled: true,
   },
   trustedOrigins: [process.env.CORS_ORIGIN ?? "http://localhost:3000"],
+  // The frontend checks the session server-side on its own host (e.g. the
+  // Next.js proxy on www.mhrafi.dev), so the cookie set by the API host
+  // (portfolio-api.mhrafi.dev) must be shared across the parent domain.
+  // Leave COOKIE_DOMAIN unset locally: localhost cookies work as they are.
+  advanced: process.env.COOKIE_DOMAIN
+    ? {
+        crossSubDomainCookies: {
+          enabled: true,
+          domain: process.env.COOKIE_DOMAIN,
+        },
+      }
+    : undefined,
 });
 
 export type Auth = typeof auth;
