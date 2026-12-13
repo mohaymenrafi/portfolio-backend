@@ -53,6 +53,7 @@ Swagger docs at `http://localhost:4000/docs`
 | `BETTER_AUTH_SECRET` | Secret key for session signing |
 | `BETTER_AUTH_URL` | Public URL of this backend |
 | `CORS_ORIGIN` | Frontend URL allowed by CORS |
+| `COOKIE_DOMAIN` | Parent domain for the session cookie in production (`mhrafi.dev`), so the frontend on `www.` can read it. Leave unset locally. |
 | `PORT` | Server port (default: 4000) |
 
 ## API Endpoints
