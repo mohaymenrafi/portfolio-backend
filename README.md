@@ -102,7 +102,29 @@ pnpm user:update "email@example.com" password "newpassword"
 
 ## Deployment
 
-Deployed on [Render](https://render.com) with database on [Neon](https://neon.tech).
+Runs as a Docker container on a VPS at `https://portfolio-api.mhrafi.dev`. The database is on [Neon](https://neon.tech).
 
-**Build command:** `prisma generate && nest build`
-**Start command:** `node dist/main`
+1. Every push to `main` runs `.github/workflows/ci.yml`. It builds the `Dockerfile` and pushes `ghcr.io/mohaymenrafi/portfolio-backend:main` (plus a `sha-<commit>` tag).
+2. On the VPS, the app lives in `~/apps/portfolio-backend` (`compose.yml` + `.env`). nginx proxies the domain to `127.0.0.1:8102`.
+
+Deploy a new version:
+
+```bash
+ssh vps
+cd ~/apps/portfolio-backend
+docker compose pull && docker compose up -d
+```
+
+Roll back to an earlier commit:
+
+```bash
+IMAGE_TAG=sha-<full-commit-sha> docker compose up -d
+```
+
+Run database migrations after a schema change:
+
+```bash
+docker compose run --rm api npx prisma migrate deploy
+```
+
+Logs: `docker compose logs -f api`
