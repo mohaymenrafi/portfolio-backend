@@ -21,6 +21,7 @@ model User {
   updatedAt     DateTime
   sessions      Session[]
   accounts      Account[]
+  dayLogs       DayLog[]
 }
 
 model Session {
@@ -82,4 +83,38 @@ model Tag {
   id    Int    @id @default(autoincrement())
   name  String @unique
   posts Post[] @relation("PostTags")
+}
+
+// ─── Private journal (admin only, never public) ──────────────────────────────
+
+// One entry per calendar day. The plan can be written that morning or the
+// night before; the review is written at the end of the day.
+model DayLog {
+  id           Int        @id @default(autoincrement())
+  userId       String
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  date         DateTime   @db.Date
+  intention    String?    // the day's main goal, in one line
+  review       String?    // end of day: what actually happened
+  mistakes     String?    // what went wrong / where time leaked
+  improvements String?    // what to do differently
+  focus        Int?       // self-rated 1–5
+  shareDraft   String?    // LinkedIn / X draft built from this day
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  items        PlanItem[]
+
+  @@unique([userId, date])
+}
+
+// A single planned task for a day; ticked off during the review.
+model PlanItem {
+  id       Int     @id @default(autoincrement())
+  dayLogId Int
+  dayLog   DayLog  @relation(fields: [dayLogId], references: [id], onDelete: Cascade)
+  text     String
+  done     Boolean @default(false)
+  position Int     @default(0)
+
+  @@index([dayLogId])
 }
