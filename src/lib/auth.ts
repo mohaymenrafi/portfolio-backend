@@ -16,6 +16,15 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
   },
+  // Keep a signed copy of the session in a short-lived cookie, so guarded
+  // requests don't need a database lookup just to check who is calling.
+  // Trade-off: a revoked session stays usable for up to maxAge.
+  session: {
+    cookieCache: {
+      enabled: true,
+      maxAge: 5 * 60,
+    },
+  },
   trustedOrigins: [process.env.CORS_ORIGIN ?? "http://localhost:3000"],
   // The frontend checks the session server-side on its own host (e.g. the
   // Next.js proxy on www.mhrafi.dev), so the cookie set by the API host
