@@ -28,7 +28,9 @@ export class PostsService {
         : {}),
     };
 
-    const [data, total] = await this.prisma.$transaction([
+    // Two independent reads, run in parallel. A $transaction here would add
+    // BEGIN/COMMIT round trips for no benefit on a read-only page.
+    const [data, total] = await Promise.all([
       this.prisma.post.findMany({
         where,
         orderBy: { createdAt: 'desc' },
@@ -61,7 +63,7 @@ export class PostsService {
     const post = await this.prisma.post.findUnique({ where: { slug } });
     if (!post) throw new NotFoundException(`Post "${slug}" not found`);
 
-    const [prev, next] = await this.prisma.$transaction([
+    const [prev, next] = await Promise.all([
       this.prisma.post.findFirst({
         where: { published: true, createdAt: { lt: post.createdAt } },
         orderBy: { createdAt: 'desc' },

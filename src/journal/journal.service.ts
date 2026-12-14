@@ -51,29 +51,28 @@ export class JournalService {
     const date = parseDay(day);
     const { items, ...fields } = dto;
 
-    return this.prisma.$transaction(async (tx) => {
-      const log = await tx.dayLog.upsert({
-        where: { userId_date: { userId, date } },
-        create: { userId, date, ...fields },
-        update: fields,
-      });
+    const rows = items?.map((item, position) => ({
+      text: item.text.trim(),
+      done: item.done ?? false,
+      position,
+    }));
 
-      if (items) {
-        await tx.planItem.deleteMany({ where: { dayLogId: log.id } });
-        await tx.planItem.createMany({
-          data: items.map((item, position) => ({
-            dayLogId: log.id,
-            text: item.text.trim(),
-            done: item.done ?? false,
-            position,
-          })),
-        });
-      }
-
-      return tx.dayLog.findUniqueOrThrow({
-        where: { id: log.id },
-        include: includeItems,
-      });
+    // One nested write instead of an interactive transaction with separate
+    // upsert / delete / insert / re-read calls. Prisma still runs it
+    // atomically, with fewer round trips to the database.
+    return this.prisma.dayLog.upsert({
+      where: { userId_date: { userId, date } },
+      create: {
+        userId,
+        date,
+        ...fields,
+        items: rows?.length ? { create: rows } : undefined,
+      },
+      update: {
+        ...fields,
+        items: rows ? { deleteMany: {}, create: rows } : undefined,
+      },
+      include: includeItems,
     });
   }
 
