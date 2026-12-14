@@ -5,6 +5,8 @@ import {
   Get,
   HttpCode,
   Param,
+  ParseIntPipe,
+  Patch,
   Put,
   Query,
   UseGuards,
@@ -13,6 +15,7 @@ import { ApiBearerAuth, ApiExcludeController } from '@nestjs/swagger';
 import { AuthGuard } from '../auth/auth.guard';
 import { UserId } from '../auth/user-id.decorator';
 import { RangeDto } from './dto/range.dto';
+import { SetDoneDto } from './dto/set-done.dto';
 import { UpsertDayDto } from './dto/upsert-day.dto';
 import { JournalService } from './journal.service';
 
@@ -33,6 +36,15 @@ export class JournalController {
   @Get('stats')
   stats(@UserId() userId: string, @Query() query: RangeDto) {
     return this.journal.stats(userId, query.to, query.days);
+  }
+
+  @Patch('items/:id')
+  setItemDone(
+    @UserId() userId: string,
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: SetDoneDto,
+  ) {
+    return this.journal.setItemDone(userId, id, dto.done);
   }
 
   @Get(':date')

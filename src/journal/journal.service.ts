@@ -1,4 +1,8 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../prisma/prisma.service';
 import { UpsertDayDto } from './dto/upsert-day.dto';
 
@@ -74,6 +78,16 @@ export class JournalService {
       },
       include: includeItems,
     });
+  }
+
+  /** Tick or untick one task, without rewriting the day's whole list. */
+  async setItemDone(userId: string, itemId: number, done: boolean) {
+    const { count } = await this.prisma.planItem.updateMany({
+      where: { id: itemId, dayLog: { userId } },
+      data: { done },
+    });
+    if (!count) throw new NotFoundException(`Task #${itemId} not found`);
+    return { id: itemId, done };
   }
 
   async remove(userId: string, day: string) {
