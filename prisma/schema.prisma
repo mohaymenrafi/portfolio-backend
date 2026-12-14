@@ -118,3 +118,13 @@ model PlanItem {
 
   @@index([dayLogId])
 }
+
+// The Discord bot's message for a day, also posted here so the new-tab
+// extension can show it. Written by the bot (shared token), read by you.
+model DailyBrief {
+  id        Int      @id @default(autoincrement())
+  date      DateTime @unique @db.Date
+  payload   Json     // { content, embeds, tasks, goal }
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

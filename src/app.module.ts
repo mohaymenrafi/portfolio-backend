@@ -7,6 +7,7 @@ import { AuthModule } from './auth/auth.module';
 import { PostsModule } from './posts/posts.module';
 import { TagsModule } from './tags/tags.module';
 import { JournalModule } from './journal/journal.module';
+import { BriefsModule } from './briefs/briefs.module';
 
 @Module({
   imports: [
@@ -16,6 +17,7 @@ import { JournalModule } from './journal/journal.module';
     PostsModule,
     TagsModule,
     JournalModule,
+    BriefsModule,
   ],
   controllers: [AppController],
   providers: [AppService],
